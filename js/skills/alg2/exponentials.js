@@ -1,6 +1,6 @@
 // Accelerated Algebra II, Unit 3 (lessons 3.1 to 3.4): rational exponents and exponential functions.
-import { F, Frac, randInt, pick, nonzero, shuffle, gcd, parse, evaluate, variables } from '../../math.js?v=3.4';
-import { parseL, evalL, previewL, valueChecker, intervalChecker, readValue, matches } from '../precalc/logexpr.js?v=3.4';
+import { F, Frac, randInt, pick, nonzero, shuffle, gcd, parse, evaluate, variables } from '../../math.js?v=3.5';
+import { parseL, evalL, previewL, valueChecker, intervalChecker, readValue, matches } from '../precalc/logexpr.js?v=3.5';
 
 const COURSE = ['accel'];
 const G_RAT = 'Unit 3 - Rational Exponents';

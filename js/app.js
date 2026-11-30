@@ -1,7 +1,7 @@
-import { SKILLS, byId, EXAMS } from './skills/index.js?v=3.4';
-import { makeRng, checkNumber, checkList, checkPoint, checkRule, previewTex, Frac } from './math.js?v=3.4';
-import { CONFIG } from './config.js?v=3.4';
-import { makeGrid, makeLogGrid } from './graph.js?v=3.4';
+import { SKILLS, byId, EXAMS } from './skills/index.js?v=3.5';
+import { makeRng, checkNumber, checkList, checkPoint, checkRule, previewTex, Frac } from './math.js?v=3.5';
+import { CONFIG } from './config.js?v=3.5';
+import { makeGrid, makeLogGrid } from './graph.js?v=3.5';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');
@@ -141,7 +141,7 @@ function home() {
   // collapsible sections: open the teacher's current section(s) by default, then remember each student's choices
   // sections in lesson order
   const firstLesson = g => list.filter(s => groupOf(s) === g).map(lessonKey).sort((x, y) => (x[0] - y[0]) || ((x[1] || 0) - (y[1] || 0)))[0];
-  const unitRank = g => { if (!course.unitOrder) return 0; const u = (g.match(/^Unit\s+(\S+)/) || [])[1]; const i = course.unitOrder.indexOf(u); return i < 0 ? course.unitOrder.length : i; };
+  const unitRank = g => { if (!course.unitOrder) return 0; const u = (g.match(/^Unit\s+(\S+)/) || [])[1] || g.split(' ')[0]; const i = course.unitOrder.indexOf(u); return i < 0 ? course.unitOrder.length : i; };
   groups = groups.sort((a, b) => { const x = firstLesson(a), y = firstLesson(b); return (unitRank(a) - unitRank(b)) || (x[0] - y[0]) || ((x[1] || 0) - (y[1] || 0)); });
   const openKey = 'pp.open.' + course.skills + (course.openVersion ? '.v' + course.openVersion : '');
   const open = new Set(store.get(openKey, course.openSections || []));
@@ -218,6 +218,9 @@ function mountParts(card, p, state) {
     if (dg.asymptote !== undefined) gr.asymptote(dg.asymptote);
     if (dg.fn) gr.curve(dg.fn);
     for (const f of dg.fns || []) gr.curve(f);
+    for (const pc of dg.pieces || []) gr.piece(pc.fn, pc.x0, pc.x1, pc);
+    for (const x of dg.vlines || []) gr.vline(x);
+    for (const d of dg.dots || []) gr.dot(d.x, d.y, d.open);
     for (const l of dg.labels || []) gr.label(l.x, l.y, l.text);
     document.getElementById('dgraph').appendChild(gr.root);
   }
@@ -363,7 +366,7 @@ function check(state) {
     box.querySelectorAll('input').forEach(i => i.readOnly = true);
     if (part.type === 'mc') box.querySelector(`[data-choice="${part.answer}"]`).classList.add('correct');
     if (part.type === 'multi') part.answers.forEach(j => box.querySelector(`[data-choice="${j}"]`).classList.add('correct'));
-    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct });
+    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct, vline: part.vline });
     box.querySelector('.fb').innerHTML = r.ok
       ? `<span class="mark-ok">✓ Correct</span>`
       : `<span class="mark-no">✗ Not quite.</span> ${r.msg ? `<span>${esc(r.msg)}</span> ` : ''}<span class="muted">Correct answer: ${answerTex(part)}</span>`;
@@ -384,7 +387,7 @@ function reveal(state) {
     box.querySelectorAll('input').forEach(i => { i.readOnly = true; });
     if (part.type === 'mc') box.querySelector(`[data-choice="${part.answer}"]`).classList.add('correct');
     if (part.type === 'multi') part.answers.forEach(j => box.querySelector(`[data-choice="${j}"]`).classList.add('correct'));
-    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct });
+    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct, vline: part.vline });
     box.querySelector('.fb').innerHTML = `<span class="mark-shown">Answer:</span> <span>${answerTex(part)}</span>`;
   });
   afterAnswer(state, 'skip');
@@ -675,7 +678,7 @@ function markReview(card, p, state, i) {
     box.querySelectorAll('input').forEach(x => { x.readOnly = true; });
     if (part.type === 'mc') box.querySelector(`[data-choice="${part.answer}"]`).classList.add('correct');
     if (part.type === 'multi') part.answers.forEach(j => box.querySelector(`[data-choice="${j}"]`).classList.add('correct'));
-    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct });
+    if (part.type === 'graph') state.grids[k].reveal({ fn: part.fn, correct: part.correct, vline: part.vline });
     box.querySelector('.fb').innerHTML = r.ok ? '<span class="mark-ok">✓ Correct</span>'
       : `<span class="mark-no">✗ ${r.blank ? 'Left blank.' : 'Not quite.'}</span> ${r.msg ? `<span>${esc(r.msg)}</span> ` : ''}<span class="muted">Correct answer: ${answerTex(part)}</span>`;
   });

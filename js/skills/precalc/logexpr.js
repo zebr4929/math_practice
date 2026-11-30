@@ -1,7 +1,7 @@
 // A small expression reader that understands logarithms, for the 2.10–2.15 skills.
-// Accepts: log_4(9), log_4 9, log₄9, log(100) (base 10), ln(5/2), e^4, sqrt(21), √21, 2^(x+3), |x|,
+// Accepts: log_4(9), log_4 9, log₄9, log(100) (base 10), ln(5/2), e^4, sqrt(21), √21, cbrt(16), ∛16, 2^(x+3), |x|,
 // implicit multiplication (3log(x), 2x), and single-letter variables. "e" is always the constant e.
-import { F } from '../../math.js?v=3.4';
+import { F } from '../../math.js?v=3.5';
 
 const SUB = '₀₁₂₃₄₅₆₇₈₉';
 function normalize(s) {
@@ -9,7 +9,7 @@ function normalize(s) {
     .replace(/[−–—]/g, '-').replace(/[×⋅·]/g, '*').replace(/÷/g, '/')
     .replace(/≤|=</g, '<=').replace(/≥|=>/g, '>=')
     .replace(/∞|infinity/gi, 'inf')
-    .replace(/sqrt/gi, '√')
+    .replace(/sqrt/gi, '√').replace(/cbrt/gi, '∛')
     .replace(/log\s*([₀-₉]+)/g, (m, d) => 'log_(' + [...d].map(c => SUB.indexOf(c)).join('') + ')')
     .trim();
 }
@@ -24,6 +24,7 @@ function tokenize(s) {
     if (s.startsWith('ln', i)) { t.push({ t: 'ln' }); i += 2; continue; }
     if (s.startsWith('inf', i)) { t.push({ t: 'inf' }); i += 3; continue; }
     if (c === '√') { t.push({ t: 'sqrt' }); i++; continue; }
+    if (c === '∛') { t.push({ t: 'cbrt' }); i++; continue; }
     if (/[a-zA-Z]/.test(c)) { t.push({ t: c === 'e' ? 'e' : 'var', v: c }); i++; continue; }
     if ('+-*/^()_|{}[]'.includes(c)) { t.push({ t: c === '{' || c === '[' ? '(' : c === '}' || c === ']' ? ')' : c }); i++; continue; }
     throw new Error('Unexpected "' + c + '"');
@@ -36,7 +37,7 @@ export function parseL(input) {
   if (!toks.length) throw new Error('empty');
   let p = 0;
   const peek = () => toks[p];
-  const starts = k => k && ['num', 'var', 'e', '(', 'log', 'ln', 'sqrt', '|'].includes(k.t);
+  const starts = k => k && ['num', 'var', 'e', '(', 'log', 'ln', 'sqrt', 'cbrt', '|'].includes(k.t);
   function expr() {
     let n = term();
     while (peek() && (peek().t === '+' || peek().t === '-')) { const op = toks[p++].t; n = { op, a: n, b: term() }; }
@@ -71,6 +72,7 @@ export function parseL(input) {
     if (k.t === '(') { p++; const n = expr(); if (!peek() || peek().t !== ')') throw new Error(')'); p++; return { op: 'paren', a: n }; }
     if (k.t === '|') { p++; inAbs++; const n = expr(); inAbs--; if (!peek() || peek().t !== '|') throw new Error('|'); p++; return { fn: 'abs', arg: n }; }
     if (k.t === 'sqrt') { p++; return { fn: 'sqrt', arg: power() }; }
+    if (k.t === 'cbrt') { p++; return { fn: 'cbrt', arg: power() }; }
     if (k.t === 'ln') { p++; return { fn: 'log', base: { e: true }, arg: power() }; }
     if (k.t === 'log') {
       p++;
@@ -91,6 +93,7 @@ export function evalL(n, env = {}) {
   if (n.v !== undefined) { if (!(n.v in env)) throw new Error('var ' + n.v); return env[n.v]; }
   if (n.fn === 'abs') return Math.abs(evalL(n.arg, env));
   if (n.fn === 'sqrt') return Math.sqrt(evalL(n.arg, env));
+  if (n.fn === 'cbrt') return Math.cbrt(evalL(n.arg, env));
   if (n.fn === 'log') { const b = n.base ? evalL(n.base, env) : 10; return Math.log(evalL(n.arg, env)) / Math.log(b); }
   switch (n.op) {
     case 'paren': return evalL(n.a, env);
@@ -124,6 +127,7 @@ export function texL(n) {
   if (n.v !== undefined) return n.v;
   if (n.fn === 'abs') return `\\left|${texL(n.arg)}\\right|`;
   if (n.fn === 'sqrt') return `\\sqrt{${texL(stripL(n.arg))}}`;
+  if (n.fn === 'cbrt') return `\\sqrt[3]{${texL(stripL(n.arg))}}`;
   if (n.fn === 'log') {
     const b = n.base ? stripL(n.base) : null;
     const head = !b ? '\\log' : b.e ? '\\ln' : `\\log_{${texL(b)}}`;

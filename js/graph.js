@@ -136,10 +136,34 @@ export function makeGrid(opts) {
   function asymptote(y) {
     el('line', { x1: X(xmin), x2: X(xmax), y1: Y(y), y2: Y(y), class: 'asym' }, overlay);
   }
-  function reveal({ fn, correct }) {
+  // a piece of a graph on [x0, x1]: each end gets an open dot, a closed dot, an arrow (it keeps going), or nothing
+  function piece(fn, x0, x1, { end0 = 'closed', end1 = 'closed', cls = 'curve' } = {}) {
+    const a = Math.max(x0, xmin), b = Math.min(x1, xmax), steps = 240;
+    let d = '';
+    for (let i = 0; i <= steps; i++) {
+      const x = a + (i / steps) * (b - a), y = fn(x);
+      d += `${i ? 'L' : 'M'}${X(x).toFixed(1)},${Y(Math.max(ymin, Math.min(ymax, y))).toFixed(1)}`;
+    }
+    el('path', { d, class: cls }, overlay);
+    const end = (x, inward, kind) => {
+      const y = fn(x);
+      if (kind === 'open' || kind === 'closed') return dot(x, y, kind === 'open');
+      if (kind === 'arrow') {
+        const h = (b - a) / 60, xi = x + inward * h, yi = fn(xi);
+        const dx = X(x) - X(xi), dy = Y(Math.max(ymin, Math.min(ymax, y))) - Y(Math.max(ymin, Math.min(ymax, yi)));
+        const L = Math.hypot(dx, dy) || 1, ux2 = dx / L, uy2 = dy / L, tx = X(x), ty = Y(Math.max(ymin, Math.min(ymax, y))), s = 10;
+        el('path', { d: `M${tx},${ty}L${tx - s * ux2 - 5 * uy2},${ty - s * uy2 + 5 * ux2}L${tx - s * ux2 + 5 * uy2},${ty - s * uy2 - 5 * ux2}Z`, class: 'arrowhead' }, overlay);
+      }
+    };
+    end(a, 1, end0); end(b, -1, end1);
+  }
+  function dot(x, y, open) { el('circle', { cx: X(x), cy: Y(y), r: 5.5, class: open ? 'pt-open' : 'pt-given' }, overlay); }
+  function vline(x, cls = 'curve') { el('line', { x1: X(x), x2: X(x), y1: Y(ymin), y2: Y(ymax), class: cls }, overlay); }
+  function reveal({ fn, correct, vline: vx }) {
     locked = true;
     root.classList.add('locked');
     if (fn) curve(fn, 'curve reveal');
+    if (vx !== undefined) vline(vx, 'curve reveal');
     ptsLayer.innerHTML = '';
     const key = p => `${p.x},${p.y}`;
     const want = new Set(correct.map(key));
@@ -155,7 +179,7 @@ export function makeGrid(opts) {
     if (interactive) info.innerHTML = '<span class="legend"><i class="lg-right"></i> correct point &nbsp; <i class="lg-wrong">✕</i> incorrect point &nbsp; <i class="lg-missed"></i> point you missed</span>';
   }
   const setPoints = pts => { points.length = 0; points.push(...pts.map(q => ({ ...q }))); redraw(); };   // restore saved points (mock exam)
-  return { root, getPoints: () => points.slice(), setPoints, lock: () => { locked = true; }, reveal, curve, label, asymptote };
+  return { root, getPoints: () => points.slice(), setPoints, lock: () => { locked = true; }, reveal, curve, label, asymptote, piece, dot, vline };
 }
 
 export const fmtCoord = fmt;

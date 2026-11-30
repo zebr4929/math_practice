@@ -1,6 +1,6 @@
 // Accelerated Algebra II, Unit T: transformations of functions.
 // Every transformation here is g(x) = A·f(B(x − h)) + k. A point (x, y) on f moves to (x/B + h, A·y + k).
-import { F, Frac, randInt, pick, nonzero, parse, evaluate, toTex, shuffle } from '../../math.js?v=3.4';
+import { F, Frac, randInt, pick, nonzero, parse, evaluate, toTex, shuffle } from '../../math.js?v=3.5';
 
 const GROUP = 'Unit T - Transformations';
 const COURSE = ['accel'];
@@ -198,7 +198,7 @@ export const transPoint = {
   levels: {
     1: { name: 'Easy', desc: 'Translations, like f(x − 3) + 1' },
     2: { name: 'Medium', desc: 'One stretch or reflection, like 2f(x), f(−x) or ½f(−x)' },
-    3: { name: 'Challenging', desc: 'Full combinations, like −g(−2(x + 4)) + 3, and vertex questions' },
+    3: { name: 'Challenging', desc: 'Full combinations, like −g(−2(x + 4)) + 3 or −3f(10 − 2x) − 1, and vertex questions' },
   },
   generate(level, rng) {
     for (let t = 0; t < 400; t++) {
@@ -215,11 +215,20 @@ export const transPoint = {
       } else T = pickT(3, rng);
       const [nx, ny] = mapPoint(T, x0, y0);
       if (nx.d > 2 || ny.d > 2) continue;
+      // Challenging: sometimes the inside is not factored, like -3f(10 - 2x) - 1
+      const unf = level === 3 && T.h !== 0 && T.B.isInt() && !T.B.abs().eq(1) && rng() < 0.4;
+      let shown = callTex(name, T, false), factorLine = '';
+      if (unf) {
+        const c = T.B.mul(-T.h), xT = `${coefTex(T.B)}x`;
+        const ins = T.B.sign() < 0 && c.sign() > 0 && rng() < 0.6 ? `${c.tex()} - ${coefTex(T.B.neg())}x` : `${xT} ${c.sign() < 0 ? '-' : '+'} ${c.abs().tex()}`;
+        shown = `${coefTex(T.A)}${name}\\left(${ins}\\right)${kTex(T.k)}`;
+        factorLine = `First factor the inside: $${ins} = ${innerTex(T, false)}$, so the function is $${callTex(name, T, false)}$.<br>`;
+      }
       return {
-        tag: level === 1 ? 'translations' : level === 2 ? 'one dilation or reflection' : 'combinations',
-        prompt: `For a function $${name}$, $${name}(${x0}) = ${y0}$. Find a point on the graph of $y = ${callTex(name, T, false)}$.`,
+        tag: level === 1 ? 'translations' : level === 2 ? 'one dilation or reflection' : unf ? 'combinations, unfactored' : 'combinations',
+        prompt: `For a function $${name}$, $${name}(${x0}) = ${y0}$. Find a point on the graph of $y = ${shown}$.`,
         parts: [{ type: 'point', label: 'Point:', answer: [nx, ny], placeholder: 'e.g. (1, 7)' }],
-        solution: `The point $(${x0}, ${y0})$ is on $${name}$. ${ruleLine(T)}<br>`
+        solution: `${factorLine}The point $(${x0}, ${y0})$ is on $${name}$. ${ruleLine(T)}<br>`
           + `$x$: $${T.B.eq(1) ? x0 : `\\dfrac{${x0}}{${T.B.tex()}}`}${T.h ? ` ${T.h > 0 ? '+' : '-'} ${Math.abs(T.h)}` : ''} = ${nx.tex()}$. $\\;y$: $${T.A.eq(1) ? y0 : `${T.A.tex()}(${y0})`}${kTex(T.k)} = ${ny.tex()}$.<br>`
           + `So $(${nx.tex()}, ${ny.tex()})$ is on the new graph.`,
         _check: { x0, y0, A: T.A.value(), B: T.B.value(), h: T.h, k: T.k },

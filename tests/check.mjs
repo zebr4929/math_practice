@@ -677,7 +677,7 @@ console.log('problems', count, 'errors', errors);
       if (Math.abs(Math.min(...xs) - c.newDom[0]) > 1e-9 || Math.abs(Math.max(...xs) - c.newDom[1]) > 1e-9) B('domain ends', p);
       if (Math.abs(Math.min(...ysv) - c.newRan[0]) > 1e-9 || Math.abs(Math.max(...ysv) - c.newRan[1]) > 1e-9) B('range ends', p);
       const loIncl = c.A > 0 ? c.ran[2] : c.ran[3]; if (loIncl !== c.newRan[2]) B('range bracket', p);
-      for (const pt of p.parts) { const t = typed(pt.answerTex.split('$')[1]); if (!pt.check(t).ok) B('interval own ' + t, p);
+      for (const pt of p.parts) { const t = typed(pt.answerTex.replace(/\\\$/g, '').split('$')[1]); if (!pt.check(t).ok) B('interval own ' + t, p);
         const sw = t.replace(/^\[/, '#').replace(/^\(/, '[').replace(/^#/, '('); const r = pt.check(sw); if (r.ok || !r.msg) B('bracket swap accepted', p); } }
   }
   console.log('transformations check: bad =', bad); errors += bad;
@@ -691,7 +691,7 @@ console.log('problems', count, 'errors', errors);
   const typed = tex => { let t = tex.replace(/\\left\(/g, '(').replace(/\\right\)/g, ')').replace(/\\cdot/g, '*').replace(/\\div/g, '/').replace(/\\,/g, ' ').replace(/\\infty/g, '∞').replace(/\\cup/g, '∪').replace(/\\ /g, ' ').replace(/\\le/g, '<=').replace(/\\ge/g, '>='), prev;
     do { prev = t; t = t.replace(/\\d?t?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\^\{([^{}]*)\}/g, '^($1)').replace(/\\log_\{([^{}]*)\}/g, 'log_($1)'); } while (t !== prev);
     return t.replace(/\\log/g, 'log').replace(/\\ln/g, 'ln').replace(/[{}]/g, ''); };
-  const own = (pt, p, name) => { if (pt.type !== 'custom') return; const t = typed(pt.answerTex.split('$')[1]); const r = pt.check(t); if (!r.ok) B(name + ' own ' + t + ' ' + JSON.stringify(r), p); };
+  const own = (pt, p, name) => { if (pt.type !== 'custom') return; const t = typed(pt.answerTex.replace(/\\\$/g, '').split('$')[1]); const r = pt.check(t); if (!r.ok) B(name + ' own ' + t + ' ' + JSON.stringify(r), p); };
   for (const L of [1, 2, 3]) for (let seed = 1; seed <= 1200; seed++) {
     const R = salt => makeRng(seed * 7919 + L * 173 + salt);
     { const p = A.expLogNeither.generate(L, R(1)), c = p._check;
@@ -709,7 +709,7 @@ console.log('problems', count, 'errors', errors);
       if (inc !== c.inc || cdown !== c.concaveDown) B('behavior', p);
       if (Math.sign(f(X(1e-9)) - f(X(1))) !== c.edgeVal || Math.sign(f(X(1e9)) - f(X(1))) !== c.farVal) B('behavior limits', p);
       if (p.parts[p.parts.length - 1].answer !== (inc ? 0 : 2) + (cdown ? 1 : 0)) B('behavior mc', p);
-      for (const pt of p.parts) if (pt.type === 'custom') { const t = typed(pt.answerTex.split('$')[1]).replace(/\^\(([+-])\)/, '$1'); const r = pt.check(t); if (!r.ok) B('behavior own ' + t, p); }
+      for (const pt of p.parts) if (pt.type === 'custom') { const t = typed(pt.answerTex.replace(/\\\$/g, '').split('$')[1]).replace(/\^\(([+-])\)/, '$1'); const r = pt.check(t); if (!r.ok) B('behavior own ' + t, p); }
       if (L === 3) { const ap = p.parts[0]; if (ap.check(`${c.h}${c.s > 0 ? '-' : '+'}`).ok || !ap.check(`${c.h}`).format) B('approach side', p); } }
     { const p = A.logTableK.generate(L, R(4)); own(p.parts[0], p, 'tablek'); }
     { const p = A.logDomain.generate(L, R(5)), c = p._check; if (Math.abs(c.c * c.edge + c.d) > 1e-9) B('domain edge', p); own(p.parts[0], p, 'domain'); }
@@ -778,7 +778,7 @@ console.log('problems', count, 'errors', errors);
           if (!p.parts[0].check(String(Math.abs(c.shift))).ok || p.parts[1].answer !== (c.shift > 0 ? 0 : 1)) B('rules shift answer', p); } } }
     // 3. inverse properties
     { const p = G.inverseProps.generate(L, R(3)), c = p._check;
-      for (const pt of p.parts) { const t = typed(pt.answerTex.split('$')[1]); if (!pt.check(t).ok) B('invprops own ' + t, p); }
+      for (const pt of p.parts) { const t = typed(pt.answerTex.replace(/\\\$/g, '').split('$')[1]); if (!pt.check(t).ok) B('invprops own ' + t, p); }
       if (L < 3) { const given = p.prompt.split('$')[1].replace(/^\\;/, ''); const tr = c.truth;
         for (const x of [0.6, 1.7, 3.2]) if (!near(ev(given, x), tr(x), 1e-8)) B('invprops given ' + given, p);
         if (p.parts[0].check(typed(given)).ok) B('invprops unsimplified accepted ' + given, p); }
@@ -945,5 +945,105 @@ function typedFrac(v) { const f = [1, 2, 3, 4].map(d => [Math.round(v * d), d]).
       if (p.parts[0].answer.value() !== c.a || !near(p.parts[1].answer.value(), c.b)) B('two points answers', p); }
   }
   console.log('accel unit 3 check: bad =', bad); errors += bad;
+}
+
+// ---------- Accelerated Summer Review and Unit 1 (independent checks) ----------
+{
+  let bad = 0; const B = (m, p) => { if (bad++ < 20) console.log('UNIT1 FAIL', m, JSON.stringify(p?.prompt)?.slice(0, 220)); };
+  const S = await import('../js/skills/alg2/summer.js' + v), U = await import('../js/skills/alg2/unit1a.js' + v), W = await import('../js/skills/alg2/unit1b.js' + v);
+  const { parseL, evalL } = await import('../js/skills/precalc/logexpr.js' + v);
+  const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+  const typed = tex => { let t = tex.replace(/\\left\(/g, '(').replace(/\\right\)/g, ')').replace(/\\left\|/g, 'abs(').replace(/\\right\|/g, ')').replace(/\\cdot/g, '*').replace(/\\[,;]/g, ' ').replace(/\\infty/g, '∞').replace(/\\cup/g, '∪').replace(/\\ /g, ' ').replace(/\\le/g, '<=').replace(/\\ge/g, '>=').replace(/\\ne/g, '!='), prev;
+    do { prev = t; t = t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\[3\]\{([^{}]*)\}/g, 'cbrt($1)').replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\^\{([^{}]*)\}/g, '^($1)'); } while (t !== prev);
+    return t.replace(/[{}]/g, '').replace(/\\\$/g, '').trim(); };
+  const own = (p, pt) => { if (pt.type !== 'custom' || !pt.answerTex || !pt.answerTex.startsWith('$')) return; const t = typed(pt.answerTex.replace(/\\\$/g, '').split('$')[1].replace(/\\approx\s*/, '').replace(/\\%$/, '')); const r = pt.check(t); if (!r.ok) B(`own answer rejected [${t}] ${r.msg || ''}`, p); };
+  const all = [...S.SUMMER_ACCEL, ...U.UNIT1A_ACCEL, ...W.UNIT1B_ACCEL];
+  for (const L of [1, 2, 3]) for (let seed = 1; seed <= 500; seed++) {
+    const R = salt => makeRng((seed * 2654435761 + L * 131 + salt * 17) >>> 0), ctx = { course: 'accel' };
+    // every custom answer accepts its own shown answer (graph parts accept their shown points)
+    all.forEach((sk, i) => { const p = sk.generate(L, R(50 + i), ctx); for (const pt of p.parts) { if (pt.type === 'graph') { const r = pt.check.call(pt, pt.correct); if (!r.ok) B(sk.id + ' graph own', p); } else if (sk.id !== 'eval-functions' || pt.answerTex !== 'none') own(p, pt); } });
+    // evaluating: equation values by parsing the shown rule; graph solutions by a fine scan
+    { const p = U.evalFunctions.generate(L, R(1), ctx), c = p._check;
+      if (L === 1) { const tr = parseL(typed(c.tex)); c.xs.forEach((x, i) => { const want = evalL(tr, { [c.v]: x }); if (!near(want, p.parts[i].answer.value(), 1e-9)) B('eval value', p); }); }
+      else { if (!near(c.fn(c.a), p.parts[0].answer.value())) B('eval read', p);
+        const hits = []; for (let x = c.xL; x <= c.xR + 1e-9; x += 0.005) if (Math.abs(c.fn(x) - c.T.y) < 1e-6) hits.push(Math.round(x * 1000) / 1000);
+        const uniq = [...new Set(hits.map(h => Math.round(h)))]; if (hits.some(h => !Number.isInteger(h)) || uniq.length !== c.T.S.length || uniq.some(u => !c.T.S.includes(u))) B('eval solutions ' + JSON.stringify([uniq, c.T.S]), p);
+        if (p.parts[2] && p.parts[2].answer.value() !== c.fn(c.fn(c.a))) B('eval g(g)', p); } }
+    // domain from an equation: sample the function itself
+    { const p = U.domainEquation.generate(L, R(2), ctx), c = p._check; const tr = parseL(typed(c.tex)); const pt = p.parts[0];
+      for (let x = -30; x <= 30; x += 0.25) { let ok; try { const y = evalL(tr, { [c.v]: x }); ok = Number.isFinite(y); } catch { ok = false; }
+        const inD = c.I.some(s => (x > s.lo || (s.lc && x === s.lo)) && (x < s.hi || (s.rc && x === s.hi))); if (ok !== inD) { B(`domain mismatch at ${x}`, p); break; } }
+      if (pt.check('all real numbers').ok && c.I.length === 1 && c.I[0].lo !== -Infinity) B('domain accepts all reals', p); }
+    // domain and range from a graph: sample the pieces
+    { const p = U.domainRangeGraph.generate(L, R(3), ctx), c = p._check;
+      const inS = (I, x) => I.some(s => (x > s.lo + 1e-9 || (s.lc && Math.abs(x - s.lo) < 1e-9)) && (x < s.hi - 1e-9 || (s.rc && Math.abs(x - s.hi) < 1e-9)));
+      const ys = [], allY = []; for (const P of c.pieces) { const a = P.end0 === 'arrow' ? P.x0 - 40 : P.x0, b = P.end1 === 'arrow' ? P.x1 + 40 : P.x1; const f = x => (P.kind === 'line' ? P.y0 + P.m * (x - P.x0) : P.kind === 'parab' ? P.a * (x - P.h) ** 2 + P.k : P.c);
+        for (let x = a; x <= b + 1e-9; x += 0.125) { const endOpen = (Math.abs(x - P.x0) < 1e-9 && P.end0 === 'open') || (Math.abs(x - P.x1) < 1e-9 && P.end1 === 'open'); if (endOpen) { allY.push(f(x)); continue; } allY.push(f(x)); if (!inS(c.D, x)) { B('drg domain misses ' + x, p); break; } ys.push(f(x)); } }
+      for (const y of ys) if (!inS(c.R, y)) { B('drg range misses ' + y, p); break; }
+      const lo = Math.min(...allY), hi = Math.max(...allY); for (const s of c.R) { if (s.lc && !ys.some(y => Math.abs(y - s.lo) < 1e-9)) B('drg closed lo not attained', p); if (s.rc && !ys.some(y => Math.abs(y - s.hi) < 1e-9)) B('drg closed hi not attained', p); }
+      if (c.R[0].lo !== -Infinity && Math.abs(c.R[0].lo - lo) > 1e-6) B('drg range lo', p); if (c.R[c.R.length - 1].hi !== Infinity && Math.abs(c.R[c.R.length - 1].hi - hi) > 1e-6) B('drg range hi', p); }
+    // average rate
+    { const p = U.avgRate.generate(L, R(4), ctx), c = p._check;
+      if (L === 1 && !near((c.ys[c.j] - c.ys[c.i]) / (c.xs[c.j] - c.xs[c.i]), c.r)) B('rate table', p);
+      if (L === 2 && !near((c.f(c.x2) - c.f(c.x1)) / (c.x2 - c.x1), c.r)) B('rate graph', p);
+      if (L === 3 && p.tag === 'battery') { const m = p.prompt.match(/At (\d+):(\d+) (AM|PM).*?was at (\d+)%.*?By (\d+):(\d+) (AM|PM).*?to (\d+)%/); const hr = (h, mm, ap) => (+h % 12 + (ap === 'PM' ? 12 : 0)) + mm / 60; const want = (+m[8] - +m[4]) / (hr(m[5], +m[6], m[7]) - hr(m[1], +m[2], m[3])); if (!near(want, c.r)) B('battery rate', p); if (!p.parts[0].check(want.toFixed(3)).ok) B('battery decimal', p); } }
+    // composition from tables: recompute from the shown table / graph
+    { const p = U.compTableAccel.generate(L, R(5), ctx), c = p._check; for (const q of c.use) { let x = q.x; for (let i = q.ch.length - 1; i >= 0; i--) x = q.ch[i] === '-' ? -x : (q.ch[i] === 'f' ? c.f : c.g)(x); if (x !== q.v) B('comp table', p); }
+      p.parts.forEach((pt, i) => { if (pt.answer.value() !== c.use[i].v) B('comp table answer', p); }); }
+    // composition as an expression: numeric answers and the expanded forms
+    { const p = U.compExprAccel.generate(L, R(6), ctx), c = p._check;
+      if (L === 1) c.Q.forEach((z, i) => { const want = z.ch.reduceRight((x, n) => (n === 'f' ? c.f(x) : c.g(x)), z.x); if (p.parts[i].answer.value() !== want) B('comp value', p); });
+      if (L === 2) { const ck = p.parts[0].check; if (ck('(' + 'x' + ')^2').ok) B('comp accepts junk', p); }
+      if (L === 3 && c.truth) { const tr = parseL(typed(c.ansT)); for (const x of c.xs) if (!near(evalL(tr, { x }), c.truth(x), 1e-8)) B('comp shown answer', p); }
+      if (L === 3 && c.A !== undefined) { const m = p.prompt.match(/f\(x\) = (\d+)x \+ (\d*)a\$ and \$g\(x\) = (\d*)ax\$.*?f\(g\((\d+)\)\) = (-?\d+)\$.*?g\(f\((-?\d+)\)\)/); const [M, K, J, cc, V, d] = [+m[1], +(m[2] || 1), +(m[3] || 1), +m[4], +m[5], +m[6]]; const a = V / (M * J * cc + K); if (a !== c.A || J * a * (M * d + K * a) !== c.ans) B('comp constant', p); } }
+    // inverse values
+    { const p = U.inverseValuesAccel.generate(L, R(7), ctx), c = p._check;
+      if (L === 1) c.ys.forEach((y, i) => { if (c.T.Y[c.T.X.indexOf(p.parts[i + 1].answer.value())] !== y) B('inv table', p); });
+      if (L === 2 && c.ask) c.ask.forEach(([x, y], i) => { if (c.fn(p.parts[i].answer.value()) !== y) B('inv graph', p); }); }
+    // inverses algebraically: the shown answer undoes f
+    { const p = U.inverseAlgebraAccel.generate(L, R(8), ctx), c = p._check; const pt = p.parts[p.parts.length - 1]; const tr = parseL(typed(pt.answerTex.slice(1, -1)));
+      for (const x of [0.6, 1.7, 2.9]) { const y = c.f(c.outs ? (x + (c.outs[0] > 0 ? 0 : 0)) && x : x); void y; }
+      const xs = c.outs || [-2.3, 0.4, 3.6]; for (const y of xs) if (!near(c.f(evalL(tr, { x: y })), y, 1e-8)) { B('inverse shown ' + pt.answerTex, p); break; }
+      if (pt.check('x').ok) B('inverse accepts x', p); }
+    // even / odd: parity of the actual function
+    { const p = U.evenOdd.generate(L, R(9), ctx), c = p._check;
+      const par = f => { const xs = [0.7, 1.3, 2.2, 3.1]; if (xs.every(x => near(f(-x), f(x)))) return 0; if (xs.every(x => near(f(-x), -f(x)))) return 1; return 2; };
+      if (c.fn && par(c.fn) !== c.want) B('parity graph', p);
+      if (c.row) { const f = x => c.out[c.row.indexOf(x)]; const xs = c.row.filter(x => x > 0); const k = xs.every(x => f(-x) === f(x)) ? 0 : xs.every(x => f(-x) === -f(x)) && f(0) === 0 ? 1 : 2; if (k !== c.want) B('parity table', p); }
+      if (c.f && c.kind !== undefined && par(c.f) !== c.kind) B('parity algebra', p);
+      if (L === 2 && !p.parts[0].check(typed(p.parts[0].answerTex.slice(1, -1))).ok) B('f(-x) own', p); }
+    // lines and inequalities: shown points on the line, shading by testing a point
+    { const p = W.graphLinear.generate(L, R(10), ctx), c = p._check; const g = p.parts[0];
+      if (g.type === 'graph') { if (g.check.call({ ...g }, [{ x: 0, y: 99 }, { x: 1, y: 99 }]).ok) B('line accepts off points', p); }
+      else { const ck = g.check; if (!ck(c.L.B === 0 ? `x = ${c.L.C / c.L.A}` : `${c.L.B}y = ${c.L.C} - ${c.L.A}x`).ok) B('line write std form', p); } }
+    { const p = W.graphIneq.generate(L, R(11), ctx), c = p._check;
+      const test = c.vertical ? { x: c.L.C / c.L.A + 1, y: 0 } : { x: 0, y: c.L.C / c.L.B + 1 }; // a point on the + side
+      const ineq = p.prompt.match(/\$(.*?)\$/)[1].replace(/\\le/g, '<=').replace(/\\ge/g, '>=');
+      const [lhs, op, rhs] = ineq.split(/\s(<=|>=|<|>)\s/); const ev = e => evalL(parseL(typed(e)), { x: test.x, y: test.y });
+      const holds = { '<': ev(lhs) < ev(rhs), '>': ev(lhs) > ev(rhs), '<=': ev(lhs) <= ev(rhs), '>=': ev(lhs) >= ev(rhs) }[op];
+      const plusSide = c.vertical ? 1 : 0; // right / above
+      if ((p.parts[2].answer === plusSide) !== holds) B('shade side', p);
+      if (p.parts[1].answer !== (op.length === 1 ? 1 : 0)) B('line style', p);
+      const sol = p.solution.match(/test point \$\(0, 0\)\$: it (makes the inequality (true|false))/); if (sol) { const t0 = { '<': ev2(lhs, 0, 0) < ev2(rhs, 0, 0), '>': ev2(lhs, 0, 0) > ev2(rhs, 0, 0), '<=': ev2(lhs, 0, 0) <= ev2(rhs, 0, 0), '>=': ev2(lhs, 0, 0) >= ev2(rhs, 0, 0) }[op]; if ((sol[2] === 'true') !== t0) B('test point words', p); }
+      function ev2(e, x, y) { return evalL(parseL(typed(e)), { x, y }); } }
+    // growth and percent
+    { const p = W.growthPercent.generate(L, R(12), ctx), c = p._check;
+      if (L === 3 && c.interest !== undefined) { if (!near(c.P * ((1 + c.r / 100) ** c.t - 1), c.interest)) B('interest', p); if (!p.parts[1].check(((1 + c.r / 100) ** c.t * 100 - 100).toFixed(3)).ok) B('pct 3 places', p); if (p.parts[1].check(String(c.t * c.r)).ok) B('pct naive accepted', p); }
+      if (L === 3 && c.opts) { if (!(c.opts[2] > c.opts[1] && c.opts[1] > c.opts[0])) B('compound order', p); }
+      if (L === 2 && !p.parts[2].check((c.a * c.b ** c.T).toFixed(2)).ok) B('money', p); }
+    // piecewise from the equation: evaluate the cases independently
+    { const p = W.piecewiseEval.generate(L, R(13), ctx), c = p._check;
+      if (L === 1 || p.tag === 'step function') { const body = p.prompt.split('\\begin{cases}')[1].split('\\end{cases}')[0]; const rows = body.split(' \\\\ ').map(r => r.split(', & ').map(t => t.trim()));
+        const sat = (cond, x) => { const toks = cond.replace(/\\le/g, '<=').replace(/\\ge/g, '>=').split(/\s*(<=|<|>=|>)\s*/); for (let i = 1; i < toks.length; i += 2) { const A = toks[i - 1] === 'x' ? x : +toks[i - 1], Bv = toks[i + 1] === 'x' ? x : +toks[i + 1], o = toks[i]; if (!(o === '<' ? A < Bv : o === '<=' ? A <= Bv : o === '>' ? A > Bv : A >= Bv)) return false; } return true; };
+        p.parts.forEach(pt => { const x = +pt.label.match(/\((-?[\d.]+)\)/)[1]; const hit = rows.filter(r => sat(r[1], x)); if (hit.length !== 1) { B('cases overlap/gap at ' + x, p); return; } const want = evalL(parseL(typed(hit[0][0])), { x }); if (!near(want, pt.answer.value())) B('cases value', p); }); }
+      if (L === 2) c.inputs.forEach((x, i) => { const hit = c.pieces.filter(P => { const inside = x > P.x0 && x < P.x1, at0 = x === P.x0 && P.end0 === 'closed', at1 = x === P.x1 && P.end1 === 'closed', arr = (P.end0 === 'arrow' && x < P.x0) || (P.end1 === 'arrow' && x > P.x1); return inside || at0 || at1 || arr; }); if (hit.length !== 1) B('piecewise graph not a function at ' + x, p); else if (hit[0].y0 + hit[0].m * (x - hit[0].x0) !== c.vals[i]) B('piecewise graph value', p); }); }
+    // summer: linear-solutions classification by sampling
+    { const p = S.linearSolutions.generate(L, R(14), ctx); const eq = p.prompt.split('$')[1].replace(/\\;/g, '');
+      const aVal = L === 3 ? p.parts[0].answer.value() : 0; const [lt, rt] = eq.split('=').map(t => parseL(typed(t).replace(/a/g, `(${aVal})`)));
+      const dif = x => evalL(lt, { x }) - evalL(rt, { x }); const sl = dif(1) - dif(0), k = sl !== 0 && Math.abs(sl) > 1e-9 ? 0 : Math.abs(dif(0)) < 1e-9 ? 2 : 1;
+      if (L < 3) { if (p.parts[0].answer !== k) B('linear kind', p); if (k === 0 && !near(dif(p.parts[1].answer.value()), 0)) B('linear x', p); }
+      else if (k !== (p.tag.includes('infinitely') ? 2 : 1)) B('linear find a', p); }
+  }
+  console.log('summer + unit 1 check: bad =', bad); errors += bad;
 }
 console.log('total errors', errors);

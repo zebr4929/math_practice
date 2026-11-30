@@ -12,7 +12,7 @@ export const CONFIG = {
     { name: 'AP Precalculus', skills: 'precalc', collapsible: true, openSections: ['Unit 2 - Logarithms', 'Unit 2 - Log Equations and Semi-Log Plots'] },
     // unitOrder: the order of units on the home page (Unit T came between Units 2 and 3).
     // openVersion: bump it when openSections change, so every student's page starts from the new default.
-    { name: 'Accelerated Algebra II', skills: 'accel', collapsible: true, unitOrder: ['1', '2', 'T', '3', '4', '5', '6', '7', '8'], openVersion: 2,
+    { name: 'Accelerated Algebra II', skills: 'accel', collapsible: true, unitOrder: ['Summer', '1', '2', 'T', '3', '4', '5', '6', '7', '8'], openVersion: 2,
       openSections: ['Unit T - Transformations', 'Unit 3 - Rational Exponents', 'Unit 3 - Exponential Functions'] },
     { name: 'Honors Algebra II', skills: 'honors' },
   ],
@@ -23,5 +23,5 @@ export const CONFIG = {
   blocks: ['A', 'B', 'C', 'D', 'E', 'F'],
 
   problemsPerSet: 6,
-  version: '3.4',
+  version: '3.5',
 };

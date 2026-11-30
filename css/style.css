@@ -163,6 +163,8 @@ input[type=text]:focus, select:focus { outline: none; border-color: var(--maroon
 .coord-grid .curve.reveal { stroke: var(--teal); stroke-width: 2; opacity: .75; }
 .coord-grid .asym { stroke: var(--grey); stroke-width: 1.5; stroke-dasharray: 6 5; }
 .coord-grid .pt-given { fill: var(--maroon); }
+.coord-grid .pt-open { fill: #fff; stroke: var(--maroon); stroke-width: 2.5; }
+.coord-grid .arrowhead { fill: var(--maroon); }
 .coord-grid .curve.base { stroke: var(--grey); stroke-width: 2.5; }
 .coord-grid .pt-base { fill: var(--grey); }
 .coord-grid .yx-line { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-dasharray: 6 5; }

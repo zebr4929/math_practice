@@ -75,7 +75,7 @@ Setup instructions are in [SETUP.md](SETUP.md).
 | Accelerated | 2.10 Equations of Circles | From center and radius | Read center/radius, graphs, tangent | Complete the square |
 | Accelerated | T Transformations with Tables | Vertical shift | Horizontal and vertical shifts | Dilations and reflections |
 | Accelerated | T Identifying Transformations | Translations | One dilation or reflection | Combinations, factor first |
-| Accelerated | T Where Does the Point Go? | Translations | One dilation or reflection | Combinations, vertex after a shift |
+| Accelerated | T Where Does the Point Go? | Translations | One dilation or reflection | Combinations (factored or not, like f(10 − 2x)), vertex after a shift |
 | Accelerated | T Writing Equations from Transformations | Shifts only | One stretch or reflection | Combinations |
 | Accelerated | T Domain and Range After Transformations | Single shift | Two shifts | Dilations and reflections |
 | Accelerated | 3.1 Laws of Exponents (positive exponents only) | Products and powers | Quotients with negative exponents | Negative powers of a factor or a fraction |
@@ -88,6 +88,22 @@ Setup instructions are in [SETUP.md](SETUP.md).
 | Accelerated | 3.3 Writing Exponential Equations from a Graph | Point on the y-axis | Shifted exponent | Description only |
 | Accelerated | 3.4 Rewriting in y = abˣ Form | e laws, e^(kt) | Shifts and coefficients | Coefficients on x |
 | Accelerated | 3.4 Writing y = abˣ from Two Points | Point on the y-axis | Consecutive x-values | Farther apart, decimals, from a graph |
+| Accelerated | Summer: Factoring Completely | Number GCF | GCF with x, difference of squares | GCF then a leading coefficient, squares or perfect square |
+| Accelerated | Summer: Simplifying Radicals | c√N | Square roots with variables | Cube roots with variables |
+| Accelerated | Summer: Linear Equations with No Solution or Infinitely Many | One side each | Distribute first | Find a for infinitely many or no solution |
+| Accelerated | 1.1 Evaluating Functions | From an equation | From a graph, and every x with g(x) = k | Several or no solutions, g(g(a)) |
+| Accelerated | 1.1 Domain from an Equation | √(x + c), k/(x + c) | Coefficient on x | Fractions inside, √(8 − 2x), roots and fractions together |
+| Accelerated | 1.1 Domain and Range from a Graph | One closed piece or arrows | Open endpoints | Two pieces |
+| Accelerated | 1.2 Average Rate of Change | Table | Two points on a graph | Contexts with a prediction |
+| Accelerated | 1.3 Composition from Tables and Graphs | g(f(a)) from a table | f(f(a)), f(−f(a)) | Graph of f and table of g, three layers |
+| Accelerated | 1.3 Composition as an Expression | Values | Expanded polynomials | Roots and exponentials, missing constant |
+| Accelerated | 1.4 Inverse Values from Tables and Graphs | Table | Graph, invertible or not | f⁻¹(f(a)), two tables |
+| Accelerated | 1.4 Finding Inverses Algebraically | Linear | Fractions, from intercepts | Square and cube roots |
+| Accelerated | 1.5 Even, Odd, or Neither | Graph or table | Polynomials, with f(−x) | Rational and \|x\|, using symmetry |
+| Accelerated | 1.6 Graphing Linear Equations | Slope-intercept | Standard form | Horizontal/vertical, write from a graph |
+| Accelerated | 1.6 Graphing Linear Inequalities | Slope-intercept | Standard form (sign flips) | Vertical and horizontal boundaries |
+| Accelerated | 1.7 Growth Factor and Percent Change | Factor and percent | Model and value | Compounding periods, loan interest |
+| Accelerated | 1.8 Evaluating Piecewise Functions | From the equation | From a graph | Step functions, parking, write the pieces |
 
 ## Mock exams
 
