@@ -1,7 +1,7 @@
 // Accelerated Algebra II, Summer Review (Quiz 1): factoring completely, simplifying radicals,
 // and linear equations with one, no, or infinitely many solutions.
-import { F, randInt, pick, nonzero, shuffle, gcd, parse, evaluate, variables, toTex } from '../../math.js?v=3.5';
-import { parseL, evalL, varsL, previewL } from '../precalc/logexpr.js?v=3.5';
+import { F, randInt, pick, nonzero, shuffle, gcd, parse, evaluate, variables, toTex } from '../../math.js?v=3.6';
+import { parseL, evalL, varsL, previewL } from '../precalc/logexpr.js?v=3.6';
 
 const COURSE = ['accel'];
 const GROUP = 'Summer Review';

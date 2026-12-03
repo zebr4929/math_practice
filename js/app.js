@@ -1,7 +1,7 @@
-import { SKILLS, byId, EXAMS } from './skills/index.js?v=3.5';
-import { makeRng, checkNumber, checkList, checkPoint, checkRule, previewTex, Frac } from './math.js?v=3.5';
-import { CONFIG } from './config.js?v=3.5';
-import { makeGrid, makeLogGrid } from './graph.js?v=3.5';
+import { SKILLS, byId, EXAMS } from './skills/index.js?v=3.6';
+import { makeRng, checkNumber, checkList, checkPoint, checkRule, previewTex, Frac } from './math.js?v=3.6';
+import { CONFIG } from './config.js?v=3.6';
+import { makeGrid, makeLogGrid } from './graph.js?v=3.6';
 
 const app = document.getElementById('app');
 const who = document.getElementById('who');

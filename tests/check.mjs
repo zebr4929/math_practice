@@ -1046,4 +1046,58 @@ function typedFrac(v) { const f = [1, 2, 3, 4].map(d => [Math.round(v * d), d]).
   }
   console.log('summer + unit 1 check: bad =', bad); errors += bad;
 }
+
+// ---------- Accelerated Unit 3 - Logarithms (independent checks) ----------
+{
+  let bad = 0; const B = (m, p) => { if (bad++ < 20) console.log('LOGS FAIL', m, JSON.stringify(p?.prompt)?.slice(0, 200)); };
+  const M = await import('../js/skills/alg2/logs-accel.js' + v);
+  const { parseL, evalL } = await import('../js/skills/precalc/logexpr.js' + v);
+  const near = (a, b, tol = 1e-9) => Math.abs(a - b) <= tol * Math.max(1, Math.abs(b));
+  const typed = tex => { let t = tex.replace(/\\left\(/g, '(').replace(/\\right\)/g, ')').replace(/\\[,;]/g, ' ').replace(/\\log_\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, 'log_($1)').replace(/\\log/g, 'log').replace(/\\ln/g, 'ln'), prev;
+    do { prev = t; t = t.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '(($1)/($2))').replace(/\\sqrt\[3\]\{([^{}]*)\}/g, 'cbrt($1)').replace(/\\sqrt\{([^{}]*)\}/g, 'sqrt($1)').replace(/\^\{([^{}]*)\}/g, '^($1)'); } while (t !== prev);
+    return t.replace(/[{}]/g, '').trim(); };
+  const ENV = { x: 2.3, y: 5.7, t: 1.4, b: 3.1 };
+  const val = str => evalL(parseL(str), ENV);
+  for (const L of [1, 2, 3]) for (let seed = 1; seed <= 600; seed++) {
+    const R = salt => makeRng((seed * 2654435761 + L * 131 + salt * 17) >>> 0);
+    // conversions: the shown answer is accepted, is the same statement, and the given form / swapped forms are rejected
+    for (const sk of [M.logToExp, M.expToLog]) {
+      const p = sk.generate(L, R(sk === M.logToExp ? 1 : 2)); const pt = p.parts[0], S = p._check.S;
+      const ans = typed(pt.answerTex.slice(1, -1)), given = typed(p.prompt.split('$')[1]);
+      if (!pt.check(ans).ok) B(sk.id + ' own answer ' + ans, p);
+      const [l, r] = ans.split('='); if (!pt.check(`${r} = ${l}`).ok) B(sk.id + ' reversed sides', p);
+      if (pt.check(given).ok) B(sk.id + ' accepts the given form', p);
+      // both forms describe b^c = a
+      const free = /[a-df-z]/.test(S.b.s + S.c.s + S.a.s); const b = val(S.b.s), c = val(S.c.s), a = val(S.a.s); if (!free && !near(b ** c, a, 1e-9)) B('statement false', p);
+      if (/\\/.test(given + ans)) { B('typed leftover ' + given + ' / ' + ans, p); continue; } const [gl, gr] = given.split('='); const gv = [val(gl), val(gr)]; const [al, ar] = ans.split('='); const av = [val(al), val(ar)];
+      if (!free && (!near(gv[0], gv[1], 1e-9) || !near(av[0], av[1], 1e-9))) B('equation not true', p);
+      const swapped = p._check.dir === 'toExp' ? `(${S.c.s})^(${S.b.s}) = ${S.a.s}` : `log_(${S.a.s})(${S.b.s}) = ${S.c.s}`;
+      if (!near(val(S.c.s) ** val(S.b.s), a, 1e-6) && pt.check(swapped).ok) B(sk.id + ' accepts swapped', p);
+    }
+    // evaluating: compute the log of the argument directly
+    { const p = M.logEvalAccel.generate(L, R(3)); p._check.items.forEach((it, i) => {
+        const argV = evalL(parseL(typed(it.arg))), bV = it.base === 'e' ? Math.E : it.base;
+        const want = Math.log(argV) / Math.log(bV); if (!near(want, it.ans, 1e-9)) B(`eval ${it.tex} = ${it.ans} vs ${want}`, p);
+        const a = it.ans; if (L === 1 && !Number.isInteger(a)) B('easy not whole', p);
+        if (L === 2 && !(Number.isInteger(a) ? a < 0 : Math.abs(1 / a) % 1 === 0)) B('medium kind ' + a, p);
+        if (L === 3 && (Number.isInteger(a) || Number.isInteger(1 / a))) B('challenging kind ' + a, p);
+        if (p.parts[i].answer.value() !== a) B('eval part', p); }); }
+    // word problems: model matches the story; t solves model(t) = target
+    { const p = M.logWordProblems.generate(L, R(4)); const pr = p.prompt.replace(/\{,\}/g, '').replace(/,(\d{3})/g, '$1');
+      const nums = [...pr.matchAll(/(\d+(?:\.\d+)?)/g)].map(m => +m[1]); const A0 = nums[0];
+      const target = +pr.split(/find (?:when|the first|how long)/)[1].match(/(\d+(?:\.\d+)?)/)[1];
+      const mt = parseL(typed(p.parts[0].answerTex.slice(1, -1))); const m = t => evalL(mt, { t });
+      if (!near(m(0), A0)) B('model start', p);
+      const pct = pr.match(/(\d+(?:\.\d+)?)%/); const per = pr.match(/(?:every|half-life (?:in the body )?is) (\d+(?:\.\d+)?)/);
+      if (/compounded continuously/.test(pr)) { if (!near(m(1) / A0, Math.exp(+pct[1] / 100))) B('continuous rate', p); }
+      else if (pct) { const up = /grow|earns/.test(pr); if (!near(m(1) / A0, 1 + (up ? 1 : -1) * pct[1] / 100)) B('percent rate', p); }
+      else if (/18 months/.test(pr)) { if (!near(m(1.5) / A0, 3)) B('months rate', p); }
+      else { const k = /half-life/.test(pr) ? 0.5 : /doubles/.test(pr) ? 2 : 3; if (!near(m(+per[1]) / A0, k)) B('period rate', p); }
+      if (!p.parts[0].check(typed(p.parts[0].answerTex.slice(1, -1))).ok) B('model own', p);
+      const T = p._check.T; if (!near(m(T), target, 1e-9)) B('t does not reach target', p);
+      if (p.parts[1].type === 'number') { const N = p.parts[1].answer.value(); if (!(m(N) < target && m(N - 1) >= target)) B('full years', p); }
+      else { if (!p.parts[1].check(T.toFixed(2)).ok) B('t 2dp', p); if (p.parts[1].check((T + 0.3).toFixed(2)).ok) B('t accepts wrong', p); } }
+  }
+  console.log('logs check: bad =', bad); errors += bad;
+}
 console.log('total errors', errors);

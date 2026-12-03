@@ -1,5 +1,5 @@
 // Skill: Factoring quadratics (Algebra II)
-import { randInt, pick, nonzero, parse, evaluate, toTex, gcd } from '../../math.js?v=3.5';
+import { randInt, pick, nonzero, parse, evaluate, toTex, gcd } from '../../math.js?v=3.6';
 
 export const skill = {
   id: 'factoring',

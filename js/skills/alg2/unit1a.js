@@ -1,10 +1,10 @@
 // Accelerated Algebra II, Unit 1 - Functions (lessons 1.1 to 1.5).
-import { F, randInt, pick, nonzero, shuffle, parse, evaluate, variables, toTex } from '../../math.js?v=3.5';
-import { previewL, valueChecker, listChecker } from '../precalc/logexpr.js?v=3.5';
+import { F, randInt, pick, nonzero, shuffle, parse, evaluate, variables, toTex } from '../../math.js?v=3.6';
+import { previewL, valueChecker, listChecker } from '../precalc/logexpr.js?v=3.6';
 import {
   clean, d3, near, inSet, unionSets, setTex, setPart, pieceFn, pieceDomain, pieceRange, pieceDraw, graphWindow,
   polyline, polyFn, tableHtml, parseL, evalL, varsL,
-} from './unit1util.js?v=3.5';
+} from './unit1util.js?v=3.6';
 
 const COURSE = ['accel'];
 const G = 'Unit 1 - Functions';

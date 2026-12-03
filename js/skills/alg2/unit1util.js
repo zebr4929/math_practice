@@ -1,6 +1,6 @@
 // Shared helpers for the Accelerated Algebra II Unit 1 skills.
-import { F, pick, randInt, nonzero } from '../../math.js?v=3.5';
-import { parseL, evalL, varsL, readIntervals, readValue, matches } from '../precalc/logexpr.js?v=3.5';
+import { F, pick, randInt, nonzero } from '../../math.js?v=3.6';
+import { parseL, evalL, varsL, readIntervals, readValue, matches } from '../precalc/logexpr.js?v=3.6';
 
 export const clean = s => String(s).replace(/[−–]/g, '-').trim();
 export const d3 = v => (Math.round(v * 1000) / 1000).toFixed(3);

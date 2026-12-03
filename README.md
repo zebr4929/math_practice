@@ -88,6 +88,10 @@ Setup instructions are in [SETUP.md](SETUP.md).
 | Accelerated | 3.3 Writing Exponential Equations from a Graph | Point on the y-axis | Shifted exponent | Description only |
 | Accelerated | 3.4 Rewriting in y = abˣ Form | e laws, e^(kt) | Shifts and coefficients | Coefficients on x |
 | Accelerated | 3.4 Writing y = abˣ from Two Points | Point on the y-axis | Consecutive x-values | Farther apart, decimals, from a graph |
+| Accelerated | 3.5 Converting from Logarithmic Form to Exponential Form | Whole-number answers | Negatives, fractions, log and ln | Letters in the base, argument or answer |
+| Accelerated | 3.5 Converting from Exponential Form to Logarithmic Form | Whole numbers | Negative and fractional exponents, base 10 and e | Letters in the exponent, (1/2)^(t/4) |
+| Accelerated | 3.5 Evaluating Logarithms Without a Calculator | Whole-number answers | Negatives and unit fractions | Other fractions, often negative |
+| Accelerated | Logarithmic Word Problems | Percent growth | Decay, continuous (e), full years | Half-life, doubling and tripling times |
 | Accelerated | Summer: Factoring Completely | Number GCF | GCF with x, difference of squares | GCF then a leading coefficient, squares or perfect square |
 | Accelerated | Summer: Simplifying Radicals | c√N | Square roots with variables | Cube roots with variables |
 | Accelerated | Summer: Linear Equations with No Solution or Infinitely Many | One side each | Distribute first | Find a for infinitely many or no solution |

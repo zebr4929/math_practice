@@ -1,7 +1,7 @@
 // Accelerated Algebra II, Unit 1 - Linear, Exponential and Piecewise Models (lessons 1.6 to 1.8).
-import { F, randInt, pick, nonzero, shuffle, gcd } from '../../math.js?v=3.5';
-import { previewL, valueChecker } from '../precalc/logexpr.js?v=3.5';
-import { clean, d3, near, lineChecker, pieceFn, pieceDomain, pieceDraw, evalPieces, tableHtml, readValue, inSet } from './unit1util.js?v=3.5';
+import { F, randInt, pick, nonzero, shuffle, gcd } from '../../math.js?v=3.6';
+import { previewL, valueChecker } from '../precalc/logexpr.js?v=3.6';
+import { clean, d3, near, lineChecker, pieceFn, pieceDomain, pieceDraw, evalPieces, tableHtml, readValue, inSet } from './unit1util.js?v=3.6';
 
 const COURSE = ['accel'];
 const G = 'Unit 1 - Linear, Exponential and Piecewise Models';
